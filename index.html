@@ -702,6 +702,24 @@
         font-size: 18px !important;
         line-height: 1;
       }
+      #blankMenuPrintArea th,
+      #blankMenuPrintArea td {
+        text-align: center;
+        vertical-align: middle;
+        word-break: break-word;
+      }
+      #blankMenuPrintArea th:first-child,
+      #blankMenuPrintArea td:first-child {
+        text-align: left;
+        min-width: 92px;
+        white-space: nowrap;
+      }
+      #blankMenuPrintArea small {
+        display: block;
+        margin-top: 3px;
+        color: #444;
+        font-size: 10px;
+      }
       .blank-note {
         width: 34%;
         height: 28px;
@@ -1815,30 +1833,26 @@
       const now = new Date();
       const date = now.toLocaleString("zh-TW", { hour12: false });
       const people = store.people.length ? store.people : [{ id: "blank", name: "姓名：________________", department: "課室：________________" }];
-      const sections = people.map((person) => {
-        const rows = store.dishes.map((dish) => `
-          <tr>
-            <td class="check-cell">□</td>
-            <td>${escapeHtml(dish.name)}</td>
-            <td>${money(dish.price)}</td>
-            <td class="blank-note"></td>
-          </tr>
-        `).join("") || `<tr><td colspan="4">尚無菜色</td></tr>`;
-        return `
-          <div class="blank-person">
-            <h2>${escapeHtml(person.department || "第一課")} / ${escapeHtml(person.name)}</h2>
-            <table>
-              <thead><tr><th>勾選</th><th>餐點</th><th>價格</th><th>備註</th></tr></thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-        `;
-      }).join("");
+      const dishHeaders = store.dishes.map((dish) => `
+        <th>
+          <div>${escapeHtml(dish.name)}</div>
+          <small>${money(dish.price)}</small>
+        </th>
+      `).join("") || `<th>尚無菜色</th>`;
+      const rows = people.map((person) => `
+        <tr>
+          <td>${escapeHtml(person.department || "第一課")} / ${escapeHtml(person.name)}</td>
+          ${(store.dishes.length ? store.dishes : [{ id: "empty" }]).map(() => `<td class="check-cell">□</td>`).join("")}
+        </tr>
+      `).join("");
 
       $("#blankMenuPrintArea").innerHTML = `
         <h1>空白點餐單</h1>
         <div class="meta"><span>店家：${escapeHtml(store.name)}</span><span>${date}</span></div>
-        ${sections}
+        <table>
+          <thead><tr><th>課室 / 人員</th>${dishHeaders}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
       `;
     }
 
