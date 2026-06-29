@@ -1,0 +1,2035 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>團體點餐系統</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172026;
+      --muted: #64727d;
+      --line: #d8e1e5;
+      --paper: #fbfcfb;
+      --panel: #ffffff;
+      --teal: #007c77;
+      --teal-dark: #005d59;
+      --coral: #bf4e39;
+      --gold: #b77d1d;
+      --green: #347a48;
+      --blue: #315f9c;
+      --shadow: 0 14px 34px rgba(23, 32, 38, .1);
+      --radius: 8px;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(0,124,119,.08), transparent 280px),
+        var(--paper);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 282px 1fr;
+    }
+
+    aside {
+      background: #102426;
+      color: #eef8f5;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 2px 4px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #24a19b, #ef9d51);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #102426;
+    }
+
+    .brand h1 {
+      font-size: 19px;
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      display: block;
+      color: #a9c0bc;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      width: 100%;
+      height: 42px;
+      border-radius: 8px;
+      color: #d8ebe8;
+      background: transparent;
+      text-align: left;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav button.active {
+      background: #eef8f5;
+      color: #102426;
+      box-shadow: var(--shadow);
+    }
+
+    .nav svg, .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .side-stats {
+      margin-top: auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: #aec7c3;
+      font-size: 12px;
+    }
+
+    main {
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title h2 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .store-tabs-bar {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(23, 32, 38, .07);
+    }
+
+    .store-tabs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .store-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .store-tab {
+      min-width: 112px;
+      max-width: 220px;
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 8px 0 12px;
+      color: var(--ink);
+      flex: 0 0 auto;
+    }
+
+    .store-tab.active {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,124,119,.12);
+      color: var(--teal-dark);
+      font-weight: 800;
+    }
+
+    .store-tab-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .store-tab-remove {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .store-tab-remove:hover {
+      background: #f2f5f5;
+      color: var(--coral);
+    }
+
+    .btn {
+      min-height: 40px;
+      border-radius: 8px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+
+    .btn.primary:hover { background: var(--teal-dark); }
+    .btn.warn {
+      color: white;
+      background: var(--coral);
+      border-color: var(--coral);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      min-height: 58px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 134px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,124,119,.14);
+    }
+
+    .drop {
+      border: 1px dashed #9cb2b7;
+      background: #f6faf9;
+      border-radius: 8px;
+      min-height: 124px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      transition: .18s ease;
+    }
+
+    .drop.dragging {
+      border-color: var(--teal);
+      background: #e9f6f4;
+    }
+
+    .drop input {
+      display: none;
+    }
+
+    .drop strong {
+      display: block;
+      margin-top: 8px;
+    }
+
+    .drop span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .row > * { flex: 1; }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      max-height: 56vh;
+      overflow: auto;
+      padding-right: 3px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .item-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .item-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+
+    .price {
+      color: var(--green);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .item-tools {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      display: inline-grid;
+      place-items: center;
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .icon-btn:hover {
+      color: var(--ink);
+      border-color: #a8b6ba;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f4f7f7;
+    }
+
+    .tabs button {
+      height: 32px;
+      border-radius: 6px;
+      padding: 0 12px;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .tabs button.active {
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(23,32,38,.08);
+    }
+
+    .people {
+      display: grid;
+      gap: 12px;
+    }
+
+    .department-group {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fafcfc;
+    }
+
+    .department-title {
+      font-weight: 800;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .department-people {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 0 10px;
+      background: #fff;
+    }
+
+    .chip.active {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      box-shadow: 0 0 0 3px rgba(0,124,119,.12);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+      gap: 10px;
+    }
+
+    .dish {
+      min-height: 116px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      display: grid;
+      gap: 10px;
+      align-content: space-between;
+    }
+
+    .dish h4 {
+      margin: 0;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+
+    .qty {
+      display: grid;
+      grid-template-columns: 34px 1fr 34px;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .qty span {
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .note-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .note-btn {
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .note-btn.active {
+      border-color: var(--gold);
+      color: #7b4c08;
+      background: #fff7e7;
+      font-weight: 800;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      background: #f7f9f9;
+    }
+
+    .money { text-align: right; white-space: nowrap; }
+    .empty {
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: #fafcfc;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #102426;
+      color: white;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: .22s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-only { display: none; }
+    #printArea, #blankMenuPrintArea { display: none; }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+        padding: 14px;
+      }
+      .brand { padding-bottom: 10px; }
+      .nav { grid-template-columns: repeat(3, 1fr); }
+      .nav button { justify-content: center; padding: 0 8px; }
+      .side-stats { grid-template-columns: repeat(3, 1fr); margin-top: 0; }
+      main { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 620px) {
+      .nav span { display: none; }
+      .side-stats { grid-template-columns: 1fr; }
+      .row { display: grid; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .title h2 { font-size: 23px; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
+    }
+
+    @media print {
+      body { background: white; }
+      .app, .toast { display: none !important; }
+      #printArea, #blankMenuPrintArea {
+        display: none;
+      }
+      body.printing-detail #printArea,
+      body.printing-blank #blankMenuPrintArea {
+        display: block;
+        color: #111;
+        font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+        padding: 0;
+      }
+      #printArea h1, #blankMenuPrintArea h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      #printArea .meta, #blankMenuPrintArea .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        color: #444;
+        border-bottom: 2px solid #222;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      #printArea h2, #blankMenuPrintArea h2 {
+        font-size: 17px;
+        margin: 20px 0 8px;
+      }
+      #printArea table, #blankMenuPrintArea table {
+        width: 100%;
+        border-collapse: collapse;
+        page-break-inside: avoid;
+      }
+      #printArea th, #printArea td, #blankMenuPrintArea th, #blankMenuPrintArea td {
+        border: 1px solid #888;
+        padding: 7px;
+        font-size: 12px;
+      }
+      #printArea th, #blankMenuPrintArea th { background: #eee; }
+      #printArea .total {
+        text-align: right;
+        font-size: 18px;
+        margin-top: 14px;
+        font-weight: 800;
+      }
+      .check-cell {
+        width: 36px;
+        text-align: center;
+        font-size: 18px !important;
+        line-height: 1;
+      }
+      .blank-note {
+        width: 34%;
+        height: 28px;
+      }
+      .blank-person {
+        page-break-inside: avoid;
+        margin: 18px 0 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">餐</div>
+        <div>
+          <h1>團體點餐系統</h1>
+          <span id="storeName">未命名店家</span>
+        </div>
+      </div>
+      <div class="nav" role="tablist" aria-label="主要頁面">
+        <button class="active" data-view="menu" title="菜單">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-1.5Z"/><path d="M8 7h6M8 11h6M8 15h4"/></svg>
+          <span>菜單</span>
+        </button>
+        <button data-view="order" title="點餐">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>點餐</span>
+        </button>
+        <button data-view="summary" title="統計">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-7"/></svg>
+          <span>統計</span>
+        </button>
+      </div>
+      <div class="side-stats">
+        <div class="stat"><strong id="dishCount">0</strong><span>菜色</span></div>
+        <div class="stat"><strong id="personCount">0</strong><span>人員</span></div>
+        <div class="stat"><strong id="grandTotal">$0</strong><span>總金額</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="title">
+          <h2 id="viewTitle">菜單建檔</h2>
+          <p id="viewSub">使用 AI 辨識圖片菜單或直接新增餐點，確認品名與價格後即可開始點餐。</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="sampleBtn" type="button" title="載入範例">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            範例
+          </button>
+          <button class="btn" id="saveFileBtn" type="button" title="儲存檔案">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+            儲存檔案
+          </button>
+          <button class="btn warn" id="resetBtn" type="button" title="清空資料">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            清空
+          </button>
+          <button class="btn warn" id="clearOrdersBtn" type="button" title="清空點餐">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg>
+            清空點餐
+          </button>
+          <button class="btn primary" id="printBtn" type="button" title="輸出 PDF 明細">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+            PDF
+          </button>
+          <button class="btn primary" id="printBlankMenuBtn" type="button" title="列印空白菜單">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+            空白菜單
+          </button>
+        </div>
+      </div>
+
+      <div class="store-tabs-bar">
+        <div class="store-tabs-head">
+          <strong>店家分頁</strong>
+          <span id="storeTabsHint">尚未建立分頁</span>
+        </div>
+        <div class="store-tabs" id="storeTabs"></div>
+      </div>
+
+      <section id="menuView" class="view">
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>菜單匯入</h3>
+            </div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="storeNameInput">店家名稱</label>
+                <input id="storeNameInput" autocomplete="off" placeholder="例如：好食便當">
+              </div>
+              <div class="row" style="margin-bottom:12px">
+                <button class="btn primary" id="saveStoreBtn" type="button">儲存店家名稱</button>
+                <button class="btn" id="saveStoreTabBtn" type="button">儲存為分頁</button>
+                <button class="btn" id="saveMenuFileBtn" type="button">儲存菜單檔</button>
+              </div>
+              <div class="field" style="margin-top:14px">
+                <label for="aiApiKey">Gemini API Key</label>
+                <input id="aiApiKey" type="password" autocomplete="off" placeholder="AIza...">
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="aiModel">AI 模型</label>
+                  <select id="aiModel">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="aiEndpoint">API endpoint</label>
+                  <input id="aiEndpoint" autocomplete="off" value="https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent">
+                </div>
+              </div>
+              <label class="drop" id="aiDropZone" style="margin-top:12px">
+                <input id="aiImageInput" type="file" accept="image/jpeg,image/png,image/bmp">
+                <div>
+                  <svg class="icon" style="width:30px;height:30px;color:var(--blue)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 3l.8 2.2L22 6l-2.2.8L19 9l-.8-2.2L16 6l2.2-.8Z"/><path d="M5 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>
+                  <strong>AI 辨識圖片菜單</strong>
+                  <span id="aiStatus">使用 AI 直接解析品名與價格</span>
+                </div>
+              </label>
+              <div class="field" style="margin-top:14px">
+                <label for="rawText">辨識文字</label>
+                <textarea id="rawText" placeholder="也可以貼上菜單文字，例如：牛肉麵 120"></textarea>
+              </div>
+              <div class="row">
+                <button class="btn primary" id="parseTextBtn" type="button">辨識建檔</button>
+                <button class="btn" id="clearRawBtn" type="button">清除文字</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>菜色清單</h3>
+              <span id="menuHint" style="color:var(--muted);font-size:13px">0 筆</span>
+            </div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="field">
+                  <label for="dishName">品名</label>
+                  <input id="dishName" autocomplete="off" placeholder="招牌便當">
+                </div>
+                <div class="field" style="max-width:140px">
+                  <label for="dishPrice">價格</label>
+                  <input id="dishPrice" inputmode="numeric" type="number" min="0" step="1" placeholder="100">
+                </div>
+                <button class="btn primary" id="addDishBtn" type="button" style="flex:0 0 auto;margin-bottom:12px">新增</button>
+              </div>
+              <div id="menuList" class="list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="orderView" class="view" hidden>
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>人員</h3>
+            </div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="field">
+                  <label for="departmentSelect">課室</label>
+                  <select id="departmentSelect"></select>
+                </div>
+                <div class="field">
+                  <label for="personName">姓名</label>
+                  <input id="personName" autocomplete="off" placeholder="王小明">
+                </div>
+                <button class="btn primary" id="addPersonBtn" type="button" style="flex:0 0 auto;margin-bottom:12px">新增</button>
+              </div>
+              <button class="btn" id="addDepartmentBtn" type="button" style="width:100%;margin-bottom:12px">新增課室</button>
+              <div id="peopleList" class="people"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 id="orderPersonTitle">點餐</h3>
+              <div class="tabs">
+                <button id="allDishesTab" class="active" type="button">全部</button>
+                <button id="orderedTab" type="button">已點</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="dishOrderGrid" class="menu-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="summaryView" class="view" hidden>
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>各人金額</h3>
+            </div>
+            <div class="panel-body">
+              <div id="personSummary"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>餐點統計</h3>
+            </div>
+            <div class="panel-body">
+              <div id="dishSummary"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <section id="printArea" aria-hidden="true"></section>
+  <section id="blankMenuPrintArea" aria-hidden="true"></section>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const store = {
+      name: "未命名店家",
+      dishes: [],
+      people: [],
+      orders: {},
+      selectedPersonId: null,
+      orderFilter: "all",
+      activeStoreId: null
+    };
+
+    let storeTabs = [];
+    let savedPeople = [];
+    let departments = ["第一課", "第二課", "第三課"];
+
+    const views = {
+      menu: {
+        title: "菜單建檔",
+        sub: "使用 AI 辨識圖片菜單或直接新增餐點，確認品名與價格後即可開始點餐。"
+      },
+      order: {
+        title: "人員點餐",
+        sub: "先新增人員，再切換人員調整餐點數量。"
+      },
+      summary: {
+        title: "統計與明細",
+        sub: "依人員與餐點彙總金額，輸出時會產生可儲存成 PDF 的明細。"
+      }
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const money = (value) => `$${Number(value || 0).toLocaleString("zh-TW")}`;
+    const uid = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+
+    function save() {
+      localStorage.setItem("groupOrderSystem", JSON.stringify(store));
+    }
+
+    function saveStoreTabs() {
+      localStorage.setItem("groupOrderStoreTabs", JSON.stringify(storeTabs));
+    }
+
+    function loadStoreTabs() {
+      try {
+        storeTabs = JSON.parse(localStorage.getItem("groupOrderStoreTabs") || "[]");
+        if (!Array.isArray(storeTabs)) storeTabs = [];
+      } catch {
+        storeTabs = [];
+      }
+    }
+
+    function saveSavedPeople() {
+      localStorage.setItem("groupOrderPeople", JSON.stringify(savedPeople));
+    }
+
+    function saveDepartments() {
+      localStorage.setItem("groupOrderDepartments", JSON.stringify(departments));
+    }
+
+    function loadDepartments() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("groupOrderDepartments") || "[]");
+        if (Array.isArray(saved) && saved.length) departments = saved;
+      } catch {}
+      ["第一課", "第二課", "第三課"].forEach((name) => {
+        if (!departments.includes(name)) departments.push(name);
+      });
+      saveDepartments();
+    }
+
+    function loadSavedPeople() {
+      try {
+        savedPeople = JSON.parse(localStorage.getItem("groupOrderPeople") || "[]");
+        if (!Array.isArray(savedPeople)) savedPeople = [];
+      } catch {
+        savedPeople = [];
+      }
+    }
+
+    function normalizePeopleList() {
+      const byName = new Map();
+      [...savedPeople, ...store.people].forEach((person) => {
+        const name = String(person.name || "").trim();
+        if (!name) return;
+        const department = String(person.department || "第一課").trim() || "第一課";
+        if (!departments.includes(department)) departments.push(department);
+        if (!byName.has(name)) byName.set(name, { id: person.id || uid(), name, department });
+      });
+      savedPeople = [...byName.values()];
+      saveDepartments();
+      saveSavedPeople();
+    }
+
+    function ensureSavedPeopleInStore() {
+      normalizePeopleList();
+      const existingNames = new Set(store.people.map((person) => person.name));
+      savedPeople.forEach((person) => {
+        if (existingNames.has(person.name)) {
+          const target = store.people.find((item) => item.name === person.name);
+          if (target && !target.department) target.department = person.department || "第一課";
+          return;
+        }
+        store.people.push({ id: person.id, name: person.name, department: person.department || "第一課" });
+        existingNames.add(person.name);
+      });
+      store.people.forEach((person) => {
+        person.department ||= "第一課";
+        if (!departments.includes(person.department)) departments.push(person.department);
+      });
+      saveDepartments();
+      store.people.forEach((person) => {
+        store.orders[person.id] ||= {};
+      });
+      if (!store.selectedPersonId || !store.people.some((person) => person.id === store.selectedPersonId)) {
+        store.selectedPersonId = store.people[0]?.id || null;
+      }
+    }
+
+    function snapshotStore() {
+      return JSON.parse(JSON.stringify({
+        name: store.name,
+        dishes: store.dishes,
+        people: store.people,
+        orders: store.orders,
+        selectedPersonId: store.selectedPersonId,
+        orderFilter: store.orderFilter
+      }));
+    }
+
+    function applyStoreSnapshot(snapshot, tabId = null) {
+      store.name = snapshot.name || "未命名店家";
+      store.dishes = Array.isArray(snapshot.dishes) ? snapshot.dishes : [];
+      store.people = Array.isArray(snapshot.people) ? snapshot.people : [];
+      store.orders = snapshot.orders || {};
+      ensureSavedPeopleInStore();
+      store.selectedPersonId = snapshot.selectedPersonId || store.people[0]?.id || null;
+      store.orderFilter = snapshot.orderFilter || "all";
+      store.activeStoreId = tabId;
+      save();
+      render();
+    }
+
+    function saveCurrentStoreTab() {
+      const name = $("#storeNameInput").value.trim() || store.name;
+      if (!name || name === "未命名店家") {
+        $("#storeNameInput").focus();
+        toast("請先輸入店家名稱");
+        return;
+      }
+      store.name = name;
+      ensureSavedPeopleInStore();
+      const existingById = store.activeStoreId ? storeTabs.find((tab) => tab.id === store.activeStoreId) : null;
+      const existingByName = storeTabs.find((tab) => tab.name === name);
+      const tab = existingById || existingByName || { id: uid(), createdAt: new Date().toISOString() };
+      tab.name = name;
+      tab.updatedAt = new Date().toISOString();
+      tab.snapshot = snapshotStore();
+      if (!storeTabs.some((item) => item.id === tab.id)) {
+        storeTabs.push(tab);
+      }
+      store.activeStoreId = tab.id;
+      saveStoreTabs();
+      save();
+      render();
+      toast(`已儲存「${name}」分頁`);
+    }
+
+    function syncActiveStoreTab() {
+      if (!store.activeStoreId) return;
+      const tab = storeTabs.find((item) => item.id === store.activeStoreId);
+      if (!tab) return;
+      tab.name = store.name;
+      tab.updatedAt = new Date().toISOString();
+      tab.snapshot = snapshotStore();
+      saveStoreTabs();
+    }
+
+    function loadStoreTab(tabId) {
+      const tab = storeTabs.find((item) => item.id === tabId);
+      if (!tab) return;
+      applyStoreSnapshot(tab.snapshot || {}, tab.id);
+      syncActiveStoreTab();
+      toast(`已切換到「${tab.name}」`);
+    }
+
+    function removeStoreTab(tabId) {
+      const tab = storeTabs.find((item) => item.id === tabId);
+      if (!tab) return;
+      if (!confirm(`刪除「${tab.name}」店家分頁？`)) return;
+      storeTabs = storeTabs.filter((item) => item.id !== tabId);
+      if (store.activeStoreId === tabId) {
+        store.activeStoreId = null;
+      }
+      saveStoreTabs();
+      save();
+      render();
+      toast("已刪除店家分頁");
+    }
+
+    function cleanFileName(value) {
+      return String(value || "未命名店家")
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, "-")
+        .replace(/\s+/g, " ")
+        .slice(0, 48) || "未命名店家";
+    }
+
+    function downloadTextFile(fileName, text, mimeType = "application/json") {
+      const blob = new Blob([text], { type: `${mimeType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveStoreName() {
+      const name = $("#storeNameInput").value.trim() || "未命名店家";
+      store.name = name;
+      save();
+      syncActiveStoreTab();
+      render();
+      toast("已儲存店家名稱");
+    }
+
+    function exportOrderFile() {
+      saveStoreName();
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        store: {
+          name: store.name
+        },
+        dishes: store.dishes,
+        people: store.people,
+        orders: store.orders
+      };
+      const fileName = `${cleanFileName(store.name)}-點餐資料.json`;
+      downloadTextFile(fileName, JSON.stringify(payload, null, 2));
+      toast("已下載存檔");
+    }
+
+    function afterRecognition(message) {
+      if (!$("#storeNameInput").value.trim() || store.name === "未命名店家") {
+        $("#storeNameInput").focus();
+        toast(`${message}，請輸入店家名稱後存檔`);
+      } else {
+        toast(message);
+      }
+    }
+
+    function load() {
+      const saved = localStorage.getItem("groupOrderSystem");
+      if (!saved) return;
+      try {
+        Object.assign(store, JSON.parse(saved));
+        ensureSavedPeopleInStore();
+        save();
+      } catch {
+        localStorage.removeItem("groupOrderSystem");
+      }
+    }
+
+    function toast(text) {
+      const node = $("#toast");
+      node.textContent = text;
+      node.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => node.classList.remove("show"), 1800);
+    }
+
+    function totalByPerson(personId) {
+      const orders = store.orders[personId] || {};
+      return store.dishes.reduce((sum, dish) => sum + getOrderQty(orders, dish.id) * dish.price, 0);
+    }
+
+    function totalAll() {
+      return store.people.reduce((sum, person) => sum + totalByPerson(person.id), 0);
+    }
+
+    function getOrderEntry(orders, dishId) {
+      const value = orders?.[dishId];
+      if (typeof value === "number") return { qty: value, note: "" };
+      if (value && typeof value === "object") {
+        return {
+          qty: Number(value.qty || 0),
+          note: String(value.note || "")
+        };
+      }
+      return { qty: 0, note: "" };
+    }
+
+    function getOrderQty(orders, dishId) {
+      return getOrderEntry(orders, dishId).qty;
+    }
+
+    function getOrderNote(orders, dishId) {
+      return getOrderEntry(orders, dishId).note;
+    }
+
+    function setOrderEntry(orders, dishId, qty, note = "") {
+      const safeQty = Math.max(0, Number(qty || 0));
+      const safeNote = String(note || "");
+      if (safeQty <= 0) {
+        delete orders[dishId];
+        return;
+      }
+      orders[dishId] = { qty: safeQty, note: safeNote };
+    }
+
+    function setView(viewName) {
+      $$(".view").forEach((view) => view.hidden = true);
+      $(`#${viewName}View`).hidden = false;
+      $$(".nav button").forEach((button) => button.classList.toggle("active", button.dataset.view === viewName));
+      $("#viewTitle").textContent = views[viewName].title;
+      $("#viewSub").textContent = views[viewName].sub;
+      render();
+    }
+
+    function parseMenuText(text) {
+      const lines = text
+        .split(/\r?\n| {2,}/)
+        .map((line) => line.replace(/[|｜•·]/g, " ").replace(/\s+/g, " ").trim())
+        .filter(Boolean);
+      const found = [];
+      const seen = new Set(store.dishes.map((dish) => `${dish.name}-${dish.price}`));
+
+      for (const line of lines) {
+        const clean = line.replace(/NT\$|NTD|TWD|元|新台幣/gi, "").trim();
+        const match = clean.match(/^(.{1,48}?)[\s.：:,-]+(\d{2,5})(?:\s|$)/) || clean.match(/^(.{1,48}?)(\d{2,5})$/);
+        if (!match) continue;
+        const name = match[1].replace(/[\d$]+/g, "").trim();
+        const price = Number(match[2]);
+        if (!name || !Number.isFinite(price) || price <= 0) continue;
+        const key = `${name}-${price}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        found.push({ id: uid(), name, price });
+      }
+
+      return found;
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function extractJson(text) {
+      const trimmed = String(text || "").trim();
+      try {
+        return JSON.parse(trimmed);
+      } catch {}
+      const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenced) {
+        try { return JSON.parse(fenced[1]); } catch {}
+      }
+      const first = trimmed.indexOf("{");
+      const last = trimmed.lastIndexOf("}");
+      if (first >= 0 && last > first) {
+        try { return JSON.parse(trimmed.slice(first, last + 1)); } catch {}
+      }
+      throw new Error("AI 回傳格式不是 JSON");
+    }
+
+    function readAiSettings() {
+      return {
+        apiKey: $("#aiApiKey").value.trim(),
+        model: $("#aiModel").value.trim() || "gemini-2.5-flash",
+        endpoint: $("#aiEndpoint").value.trim() || "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+      };
+    }
+
+    function saveAiSettings() {
+      const settings = readAiSettings();
+      localStorage.setItem("groupOrderAiSettings", JSON.stringify({
+        apiKey: settings.apiKey,
+        model: settings.model,
+        endpoint: settings.endpoint
+      }));
+    }
+
+    function loadAiSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("groupOrderAiSettings") || "{}");
+        if (saved.apiKey) $("#aiApiKey").value = saved.apiKey;
+        if (saved.model && [...$("#aiModel").options].some((option) => option.value === saved.model)) {
+          $("#aiModel").value = saved.model;
+        }
+        if (saved.endpoint && saved.endpoint.includes("generativelanguage.googleapis.com")) {
+          $("#aiEndpoint").value = saved.endpoint;
+        }
+      } catch {}
+    }
+
+    async function readImageWithAi(file) {
+      const settings = readAiSettings();
+      if (!settings.apiKey) {
+        toast("請先輸入 Gemini API Key");
+        $("#aiApiKey").focus();
+        return;
+      }
+      saveAiSettings();
+      $("#aiStatus").textContent = "AI 辨識中...";
+      const imageUrl = await fileToDataUrl(file);
+      const imageBase64 = imageUrl.split(",")[1];
+      const mimeType = file.type || "image/jpeg";
+      const endpoint = settings.endpoint.replace("{model}", encodeURIComponent(settings.model));
+      const prompt = [
+        "請辨識這張菜單圖片，抽取所有可點餐的品項與價格。",
+        "請忽略電話、地址、營業時間、分類標題、促銷說明與非餐點文字。",
+        "若同一品項有多個尺寸或冰熱價格，請拆成多筆，並把尺寸寫進品名。",
+        "價格請只回傳數字，幣別預設為新台幣。",
+        "只回傳 JSON，格式必須是：{\"items\":[{\"name\":\"品名\",\"price\":120,\"note\":\"\"}]}"
+      ].join("\n");
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": settings.apiKey
+        },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { text: prompt },
+              {
+                inline_data: {
+                  mime_type: mimeType,
+                  data: imageBase64
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+            responseJsonSchema: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                items: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    additionalProperties: false,
+                    properties: {
+                      name: { type: "string" },
+                      price: { type: "number" },
+                      note: { type: "string" }
+                    },
+                    required: ["name", "price", "note"]
+                  }
+                }
+              },
+              required: ["items"]
+            }
+          }
+        })
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = payload.error?.message || `API 呼叫失敗 (${response.status})`;
+        throw new Error(message);
+      }
+
+      const outputText = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("\n")
+        || "";
+      const parsed = extractJson(outputText);
+      const seen = new Set(store.dishes.map((dish) => `${dish.name}-${dish.price}`));
+      const items = (parsed.items || [])
+        .map((item) => ({
+          id: uid(),
+          name: String(item.name || "").trim(),
+          price: Math.round(Number(item.price || 0))
+        }))
+        .filter((item) => item.name && item.price > 0 && !seen.has(`${item.name}-${item.price}`));
+
+      items.forEach((item) => {
+        seen.add(`${item.name}-${item.price}`);
+        store.dishes.push(item);
+      });
+      $("#rawText").value = JSON.stringify(parsed, null, 2);
+      $("#aiStatus").textContent = `${file.name}，AI 完成`;
+      save();
+      syncActiveStoreTab();
+      render();
+      if (items.length) {
+        afterRecognition(`AI 已建立 ${items.length} 筆菜色`);
+      } else {
+        toast("AI 完成，但沒有新增菜色");
+      }
+    }
+
+    function addDish(name, price) {
+      const dishName = name.trim();
+      const dishPrice = Number(price);
+      if (!dishName || !Number.isFinite(dishPrice) || dishPrice <= 0) {
+        toast("請輸入品名與有效價格");
+        return;
+      }
+      store.dishes.push({ id: uid(), name: dishName, price: Math.round(dishPrice) });
+      save();
+      syncActiveStoreTab();
+      $("#dishName").value = "";
+      $("#dishPrice").value = "";
+      render();
+    }
+
+    function removeDish(dishId) {
+      store.dishes = store.dishes.filter((dish) => dish.id !== dishId);
+      for (const personId of Object.keys(store.orders)) {
+        delete store.orders[personId][dishId];
+      }
+      save();
+      syncActiveStoreTab();
+      render();
+    }
+
+    function editDish(dishId) {
+      const dish = store.dishes.find((item) => item.id === dishId);
+      if (!dish) return;
+      const name = prompt("品名", dish.name);
+      if (name === null) return;
+      const price = prompt("價格", dish.price);
+      const parsed = Number(price);
+      if (!name.trim() || !Number.isFinite(parsed) || parsed <= 0) {
+        toast("更新失敗");
+        return;
+      }
+      dish.name = name.trim();
+      dish.price = Math.round(parsed);
+      save();
+      syncActiveStoreTab();
+      render();
+      toast("已更新菜色價格");
+    }
+
+    function addDepartment() {
+      const name = prompt("新增課室名稱", "");
+      if (name === null) return;
+      const clean = name.trim();
+      if (!clean) {
+        toast("請輸入課室名稱");
+        return;
+      }
+      if (!departments.includes(clean)) {
+        departments.push(clean);
+        saveDepartments();
+      }
+      $("#departmentSelect").value = clean;
+      renderDepartments();
+      toast(`已新增課室「${clean}」`);
+    }
+
+    function updatePersonDepartmentEverywhere(personName, department) {
+      storeTabs.forEach((tab) => {
+        if (!tab.snapshot?.people) return;
+        tab.snapshot.people.forEach((person) => {
+          if (person.name === personName) person.department = department;
+        });
+      });
+      saveStoreTabs();
+    }
+
+    function addPerson(name) {
+      const personName = name.trim();
+      if (!personName) {
+        toast("請輸入姓名");
+        return;
+      }
+      const department = $("#departmentSelect").value || "第一課";
+      const existing = store.people.find((person) => person.name === personName);
+      if (existing) {
+        existing.department = department;
+        const saved = savedPeople.find((person) => person.name === personName);
+        if (saved) saved.department = department;
+        saveSavedPeople();
+        updatePersonDepartmentEverywhere(personName, department);
+        store.selectedPersonId = existing.id;
+        $("#personName").value = "";
+        save();
+        syncActiveStoreTab();
+        render();
+        toast("人員已存在，已切換到該人員");
+        return;
+      }
+      const person = { id: uid(), name: personName, department };
+      store.people.push(person);
+      store.orders[person.id] = {};
+      if (!savedPeople.some((item) => item.name === personName)) {
+        savedPeople.push({ id: person.id, name: personName, department });
+        saveSavedPeople();
+      }
+      updatePersonDepartmentEverywhere(personName, department);
+      store.selectedPersonId = person.id;
+      $("#personName").value = "";
+      save();
+      syncActiveStoreTab();
+      render();
+    }
+
+    function removePerson(personId) {
+      const removed = store.people.find((person) => person.id === personId);
+      if (removed && !confirm(`確定刪除「${removed.name}」？\n\n此人員會從常用人員與所有店家分頁移除。`)) {
+        return;
+      }
+      store.people = store.people.filter((person) => person.id !== personId);
+      delete store.orders[personId];
+      if (removed) {
+        savedPeople = savedPeople.filter((person) => person.name !== removed.name);
+        saveSavedPeople();
+        storeTabs.forEach((tab) => {
+          if (!tab.snapshot) return;
+          tab.snapshot.people = (tab.snapshot.people || []).filter((person) => person.name !== removed.name);
+          if (tab.snapshot.orders) {
+            Object.keys(tab.snapshot.orders).forEach((id) => {
+              const stillExists = (tab.snapshot.people || []).some((person) => person.id === id);
+              if (!stillExists) delete tab.snapshot.orders[id];
+            });
+          }
+        });
+        saveStoreTabs();
+      }
+      if (store.selectedPersonId === personId) {
+        store.selectedPersonId = store.people[0]?.id || null;
+      }
+      save();
+      syncActiveStoreTab();
+      render();
+    }
+
+    function setQty(dishId, delta) {
+      if (!store.selectedPersonId) {
+        toast("請先新增或選擇人員");
+        return;
+      }
+      const orders = store.orders[store.selectedPersonId] ||= {};
+      const current = getOrderEntry(orders, dishId);
+      setOrderEntry(orders, dishId, current.qty + delta, current.note);
+      save();
+      syncActiveStoreTab();
+      render();
+    }
+
+    function setOrderNote(dishId, note) {
+      if (!store.selectedPersonId) {
+        toast("請先新增或選擇人員");
+        return;
+      }
+      const orders = store.orders[store.selectedPersonId] ||= {};
+      const current = getOrderEntry(orders, dishId);
+      const nextNote = current.note === note ? "" : note;
+      const nextQty = current.qty > 0 ? current.qty : 1;
+      setOrderEntry(orders, dishId, nextQty, nextNote);
+      save();
+      syncActiveStoreTab();
+      render();
+    }
+
+    function clearCurrentOrders() {
+      if (!confirm("確定清空目前店家的所有點餐數量？\n\n人員資料與菜單會保留。")) return;
+      store.orders = {};
+      store.people.forEach((person) => {
+        store.orders[person.id] = {};
+      });
+      save();
+      syncActiveStoreTab();
+      render();
+      toast("已清空點餐，保留人員與菜單");
+    }
+
+    function renderMenu() {
+      $("#menuHint").textContent = `${store.dishes.length} 筆`;
+      const list = $("#menuList");
+      if (!store.dishes.length) {
+        list.innerHTML = `<div class="empty">尚無菜色</div>`;
+        return;
+      }
+      list.innerHTML = store.dishes.map((dish) => `
+        <article class="item">
+          <div class="item-line">
+            <div class="item-name">${escapeHtml(dish.name)}</div>
+            <div class="price">${money(dish.price)}</div>
+          </div>
+          <div class="item-tools">
+            <button class="icon-btn" data-edit-dish="${dish.id}" title="編輯">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button class="icon-btn" data-remove-dish="${dish.id}" title="刪除">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/></svg>
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderPeople() {
+      const list = $("#peopleList");
+      if (!store.people.length) {
+        list.innerHTML = `<div class="empty" style="width:100%">尚無人員</div>`;
+        $("#orderPersonTitle").textContent = "點餐";
+        return;
+      }
+      if (!store.selectedPersonId || !store.people.some((person) => person.id === store.selectedPersonId)) {
+        store.selectedPersonId = store.people[0].id;
+      }
+      const grouped = departments
+        .map((department) => ({
+          department,
+          people: store.people.filter((person) => (person.department || "第一課") === department)
+        }))
+        .filter((group) => group.people.length);
+      list.innerHTML = grouped.map((group) => `
+        <div class="department-group">
+          <div class="department-title">${escapeHtml(group.department)}</div>
+          <div class="department-people">
+            ${group.people.map((person) => `
+              <button class="chip ${person.id === store.selectedPersonId ? "active" : ""}" data-person="${person.id}" type="button">
+                ${escapeHtml(person.name)}
+                <span>${money(totalByPerson(person.id))}</span>
+                <span data-remove-person="${person.id}" title="刪除">×</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+      const selected = store.people.find((person) => person.id === store.selectedPersonId);
+      $("#orderPersonTitle").textContent = selected ? `${selected.name} 的餐點` : "點餐";
+    }
+
+    function renderDepartments() {
+      const select = $("#departmentSelect");
+      if (!select) return;
+      const current = select.value || departments[0] || "第一課";
+      select.innerHTML = departments.map((department) => `<option value="${escapeHtml(department)}">${escapeHtml(department)}</option>`).join("");
+      select.value = departments.includes(current) ? current : departments[0];
+    }
+
+    function renderOrderGrid() {
+      const grid = $("#dishOrderGrid");
+      if (!store.dishes.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">尚無菜色</div>`;
+        return;
+      }
+      const orders = store.orders[store.selectedPersonId] || {};
+      const dishes = store.orderFilter === "ordered"
+        ? store.dishes.filter((dish) => getOrderQty(orders, dish.id))
+        : store.dishes;
+      if (!dishes.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">尚未點餐</div>`;
+        return;
+      }
+      grid.innerHTML = dishes.map((dish) => {
+        const entry = getOrderEntry(orders, dish.id);
+        return `
+        <article class="dish">
+          <div>
+            <h4>${escapeHtml(dish.name)}</h4>
+            <div class="price">${money(dish.price)}</div>
+          </div>
+          <div class="qty">
+            <button class="icon-btn" data-qty-minus="${dish.id}" title="減少">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+            </button>
+            <span>${entry.qty}</span>
+            <button class="icon-btn" data-qty-plus="${dish.id}" title="增加">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+          </div>
+          <div class="note-options">
+            <button class="note-btn ${entry.note === "少飯" ? "active" : ""}" data-note-dish="${dish.id}" data-note-value="少飯" type="button">少飯</button>
+            <button class="note-btn ${entry.note === "不飯" ? "active" : ""}" data-note-dish="${dish.id}" data-note-value="不飯" type="button">不飯</button>
+          </div>
+        </article>
+      `}).join("");
+    }
+
+    function renderSummary() {
+      const personSummary = $("#personSummary");
+      const dishSummary = $("#dishSummary");
+
+      if (!store.people.length) {
+        personSummary.innerHTML = `<div class="empty">尚無人員</div>`;
+      } else {
+        personSummary.innerHTML = `
+          <table>
+            <thead><tr><th>姓名</th><th>餐點</th><th class="money">小計</th></tr></thead>
+            <tbody>
+              ${store.people.map((person) => {
+                const orders = store.orders[person.id] || {};
+                const items = store.dishes
+                  .filter((dish) => getOrderQty(orders, dish.id))
+                  .map((dish) => {
+                    const entry = getOrderEntry(orders, dish.id);
+                    const note = entry.note ? `（${escapeHtml(entry.note)}）` : "";
+                    return `${escapeHtml(dish.name)}${note} x ${entry.qty}`;
+                  })
+                  .join("<br>") || "-";
+                return `<tr><td>${escapeHtml(person.department || "第一課")} / ${escapeHtml(person.name)}</td><td>${items}</td><td class="money">${money(totalByPerson(person.id))}</td></tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const totals = store.dishes
+        .map((dish) => {
+          const qty = store.people.reduce((sum, person) => sum + getOrderQty(store.orders[person.id] || {}, dish.id), 0);
+          return { ...dish, qty, amount: qty * dish.price };
+        })
+        .filter((dish) => dish.qty > 0);
+
+      if (!totals.length) {
+        dishSummary.innerHTML = `<div class="empty">尚無點餐紀錄</div>`;
+      } else {
+        dishSummary.innerHTML = `
+          <table>
+            <thead><tr><th>品名</th><th>數量</th><th class="money">金額</th></tr></thead>
+            <tbody>
+              ${totals.map((dish) => `<tr><td>${escapeHtml(dish.name)}</td><td>${dish.qty}</td><td class="money">${money(dish.amount)}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    function renderStoreTabs() {
+      const node = $("#storeTabs");
+      const hint = $("#storeTabsHint");
+      if (!storeTabs.length) {
+        node.innerHTML = `<div style="color:var(--muted);font-size:13px">按「儲存為分頁」後，店家會出現在這裡。</div>`;
+        hint.textContent = "尚未建立分頁";
+        return;
+      }
+      hint.textContent = `${storeTabs.length} 個店家`;
+      node.innerHTML = storeTabs.map((tab) => `
+        <button class="store-tab ${tab.id === store.activeStoreId ? "active" : ""}" data-store-tab="${tab.id}" type="button" title="${escapeHtml(tab.name)}">
+          <span class="store-tab-name">${escapeHtml(tab.name)}</span>
+          <span class="store-tab-remove" data-remove-store-tab="${tab.id}" title="刪除">×</span>
+        </button>
+      `).join("");
+    }
+
+    function renderPrintArea() {
+      const now = new Date();
+      const date = now.toLocaleString("zh-TW", { hour12: false });
+      const personRows = store.people.map((person) => {
+        const orders = store.orders[person.id] || {};
+        const rows = store.dishes
+          .filter((dish) => getOrderQty(orders, dish.id))
+          .map((dish) => {
+            const entry = getOrderEntry(orders, dish.id);
+            return `<tr><td>${escapeHtml(dish.name)}</td><td>${entry.qty}</td><td>${escapeHtml(entry.note || "-")}</td><td>${money(dish.price)}</td><td>${money(entry.qty * dish.price)}</td></tr>`;
+          })
+          .join("") || `<tr><td colspan="5">未點餐</td></tr>`;
+        return `
+          <h2>${escapeHtml(person.department || "第一課")} / ${escapeHtml(person.name)} - ${money(totalByPerson(person.id))}</h2>
+          <table>
+            <thead><tr><th>品名</th><th>數量</th><th>備註</th><th>單價</th><th>小計</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }).join("");
+
+      $("#printArea").innerHTML = `
+        <h1>餐點彙總</h1>
+        <div class="meta"><span>店家：${escapeHtml(store.name)}</span><span>${date}</span></div>
+        <h2>個人點餐明細</h2>
+        ${personRows}
+        <div class="total">合計總金額 ${money(totalAll())}</div>
+      `;
+    }
+
+    function renderBlankMenuPrintArea() {
+      const now = new Date();
+      const date = now.toLocaleString("zh-TW", { hour12: false });
+      const people = store.people.length ? store.people : [{ id: "blank", name: "姓名：________________", department: "課室：________________" }];
+      const sections = people.map((person) => {
+        const rows = store.dishes.map((dish) => `
+          <tr>
+            <td class="check-cell">□</td>
+            <td>${escapeHtml(dish.name)}</td>
+            <td>${money(dish.price)}</td>
+            <td class="blank-note"></td>
+          </tr>
+        `).join("") || `<tr><td colspan="4">尚無菜色</td></tr>`;
+        return `
+          <div class="blank-person">
+            <h2>${escapeHtml(person.department || "第一課")} / ${escapeHtml(person.name)}</h2>
+            <table>
+              <thead><tr><th>勾選</th><th>餐點</th><th>價格</th><th>備註</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      $("#blankMenuPrintArea").innerHTML = `
+        <h1>空白點餐單</h1>
+        <div class="meta"><span>店家：${escapeHtml(store.name)}</span><span>${date}</span></div>
+        ${sections}
+      `;
+    }
+
+    function printBlankMenu() {
+      renderBlankMenuPrintArea();
+      document.body.classList.add("printing-blank");
+      window.print();
+      document.body.classList.remove("printing-blank");
+    }
+
+    function render() {
+      $("#storeName").textContent = store.name;
+      if ($("#storeNameInput") && document.activeElement !== $("#storeNameInput")) {
+        $("#storeNameInput").value = store.name === "未命名店家" ? "" : store.name;
+      }
+      $("#dishCount").textContent = store.dishes.length;
+      $("#personCount").textContent = store.people.length;
+      $("#grandTotal").textContent = money(totalAll());
+      renderMenu();
+      renderDepartments();
+      renderPeople();
+      renderOrderGrid();
+      renderSummary();
+      renderStoreTabs();
+      renderPrintArea();
+      renderBlankMenuPrintArea();
+      save();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function loadSample() {
+      store.name = "好食便當";
+      store.dishes = [
+        { id: uid(), name: "招牌雞腿飯", price: 130 },
+        { id: uid(), name: "椒麻雞飯", price: 125 },
+        { id: uid(), name: "滷排骨飯", price: 115 },
+        { id: uid(), name: "蔬食雙拼飯", price: 105 },
+        { id: uid(), name: "味噌湯", price: 25 }
+      ];
+      store.people = [
+        { id: uid(), name: "Amy", department: "第一課" },
+        { id: uid(), name: "Ben", department: "第二課" },
+        { id: uid(), name: "Chris", department: "第三課" }
+      ];
+      store.orders = Object.fromEntries(store.people.map((person) => [person.id, {}]));
+      store.orders[store.people[0].id][store.dishes[0].id] = 1;
+      store.orders[store.people[0].id][store.dishes[4].id] = 1;
+      store.orders[store.people[1].id][store.dishes[1].id] = 1;
+      store.orders[store.people[2].id][store.dishes[3].id] = 1;
+      store.selectedPersonId = store.people[0].id;
+      store.activeStoreId = null;
+      save();
+      render();
+      toast("已載入範例");
+    }
+
+    $("#addDishBtn").addEventListener("click", () => addDish($("#dishName").value, $("#dishPrice").value));
+    $("#dishName").addEventListener("keydown", (event) => { if (event.key === "Enter") $("#dishPrice").focus(); });
+    $("#dishPrice").addEventListener("keydown", (event) => { if (event.key === "Enter") addDish($("#dishName").value, $("#dishPrice").value); });
+    $("#addPersonBtn").addEventListener("click", () => addPerson($("#personName").value));
+    $("#addDepartmentBtn").addEventListener("click", addDepartment);
+    $("#personName").addEventListener("keydown", (event) => { if (event.key === "Enter") addPerson($("#personName").value); });
+    $("#parseTextBtn").addEventListener("click", () => {
+      const parsed = parseMenuText($("#rawText").value);
+      if (!parsed.length) {
+        toast("沒有找到可建檔的菜色");
+        return;
+      }
+      store.dishes.push(...parsed);
+      save();
+      syncActiveStoreTab();
+      render();
+      afterRecognition(`已建立 ${parsed.length} 筆菜色`);
+    });
+    $("#clearRawBtn").addEventListener("click", () => { $("#rawText").value = ""; });
+    $("#sampleBtn").addEventListener("click", loadSample);
+    $("#saveStoreBtn").addEventListener("click", saveStoreName);
+    $("#saveStoreTabBtn").addEventListener("click", saveCurrentStoreTab);
+    $("#saveMenuFileBtn").addEventListener("click", exportOrderFile);
+    $("#saveFileBtn").addEventListener("click", exportOrderFile);
+    $("#storeNameInput").addEventListener("keydown", (event) => { if (event.key === "Enter") saveStoreName(); });
+    $("#storeNameInput").addEventListener("change", saveStoreName);
+    $("#clearOrdersBtn").addEventListener("click", clearCurrentOrders);
+    $("#resetBtn").addEventListener("click", () => {
+      if (!confirm("確定清空所有資料？")) return;
+      store.name = "未命名店家";
+      store.dishes = [];
+      store.people = [];
+      store.orders = {};
+      store.selectedPersonId = null;
+      store.activeStoreId = null;
+      localStorage.removeItem("groupOrderSystem");
+      $("#storeNameInput").value = "";
+      render();
+    });
+    $("#printBtn").addEventListener("click", () => {
+      renderPrintArea();
+      document.body.classList.add("printing-detail");
+      window.print();
+      document.body.classList.remove("printing-detail");
+    });
+    $("#printBlankMenuBtn").addEventListener("click", printBlankMenu);
+
+    $$(".nav button").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
+    $("#allDishesTab").addEventListener("click", () => {
+      store.orderFilter = "all";
+      $("#allDishesTab").classList.add("active");
+      $("#orderedTab").classList.remove("active");
+      renderOrderGrid();
+    });
+    $("#orderedTab").addEventListener("click", () => {
+      store.orderFilter = "ordered";
+      $("#orderedTab").classList.add("active");
+      $("#allDishesTab").classList.remove("active");
+      renderOrderGrid();
+    });
+
+    document.addEventListener("click", (event) => {
+      const edit = event.target.closest("[data-edit-dish]");
+      const removeDishButton = event.target.closest("[data-remove-dish]");
+      const person = event.target.closest("[data-person]");
+      const removePersonButton = event.target.closest("[data-remove-person]");
+      const plus = event.target.closest("[data-qty-plus]");
+      const minus = event.target.closest("[data-qty-minus]");
+      const noteButton = event.target.closest("[data-note-dish]");
+      const storeTab = event.target.closest("[data-store-tab]");
+      const removeStoreTabButton = event.target.closest("[data-remove-store-tab]");
+
+      if (edit) editDish(edit.dataset.editDish);
+      if (removeDishButton) removeDish(removeDishButton.dataset.removeDish);
+      if (removeStoreTabButton) {
+        event.stopPropagation();
+        removeStoreTab(removeStoreTabButton.dataset.removeStoreTab);
+        return;
+      }
+      if (storeTab) {
+        loadStoreTab(storeTab.dataset.storeTab);
+        return;
+      }
+      if (removePersonButton) {
+        event.stopPropagation();
+        removePerson(removePersonButton.dataset.removePerson);
+      } else if (person) {
+        store.selectedPersonId = person.dataset.person;
+        save();
+        render();
+      }
+      if (plus) setQty(plus.dataset.qtyPlus, 1);
+      if (minus) setQty(minus.dataset.qtyMinus, -1);
+      if (noteButton) setOrderNote(noteButton.dataset.noteDish, noteButton.dataset.noteValue);
+    });
+
+    function bindFileDrop(zoneSelector, inputSelector, handler, errorText) {
+      const zone = $(zoneSelector);
+      zone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        zone.classList.add("dragging");
+      });
+      zone.addEventListener("dragleave", () => zone.classList.remove("dragging"));
+      zone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        zone.classList.remove("dragging");
+        const file = event.dataTransfer.files[0];
+        if (file) handler(file).catch((error) => toast(`${errorText}：${error.message || error}`));
+      });
+      $(inputSelector).addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (file) handler(file).catch((error) => toast(`${errorText}：${error.message || error}`));
+      });
+    }
+
+    bindFileDrop("#aiDropZone", "#aiImageInput", readImageWithAi, "AI 辨識失敗");
+    $("#aiApiKey").addEventListener("change", saveAiSettings);
+    $("#aiModel").addEventListener("change", saveAiSettings);
+    $("#aiEndpoint").addEventListener("change", saveAiSettings);
+
+    loadDepartments();
+    loadSavedPeople();
+    loadStoreTabs();
+    load();
+    loadAiSettings();
+    render();
+  </script>
+</body>
+</html>
